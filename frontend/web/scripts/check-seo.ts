@@ -1,4 +1,4 @@
-/**Rol: revisa el HTML generado en build/client y comprueba que cada página del sitio tenga las etiquetas SEO y de vista previa al compartir (título, descripción, canónica, Open Graph, tarjeta de X/Twitter). Con --images también descarga cada imagen para compartir y mide su peso. Uso: npm run build && npm run check:seo (o npm run check:seo -- --images). Termina con error si algo obligatorio falta. */
+/**Rol: revisa el HTML generado en build/client y comprueba que cada página del sitio tenga las etiquetas SEO y de vista previa al compartir (título, descripción, canónica, Open Graph, tarjeta de X/Twitter). También verifica qué páginas deben llevar noindex. Con --images descarga cada imagen para compartir y mide su peso. Uso: npm run build && npm run check:seo (o npm run check:seo -- --images). Termina con error si algo obligatorio falta. */
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -7,8 +7,8 @@ import { SITE_URL } from '../src/config/site.ts';
 
 const BUILD_DIR = 'build/client';
 const DESCRIPTION_MAX_LENGTH = 160;
-// Las apps de mensajería suelen ignorar imágenes de vista previa muy pesadas; ~300 KB es la recomendación habitual.
 const IMAGE_MAX_BYTES = 300 * 1024;
+const INDEXABLE_PAGE_IDS = new Set(['home', 'la-pelicula']);
 const checkImages = process.argv.includes('--images');
 
 type Issue = { level: 'error' | 'warn'; message: string };
@@ -73,7 +73,7 @@ async function checkImage(url: string): Promise<Issue[]> {
   }
 }
 
-async function checkPage(path: string): Promise<Issue[]> {
+async function checkPage(path: string, shouldBeIndexable: boolean): Promise<Issue[]> {
   const file = join(BUILD_DIR, path === '/' ? '' : path, 'index.html');
   if (!existsSync(file)) {
     return [{ level: 'error', message: `no existe ${file}` }];
@@ -110,9 +110,13 @@ async function checkPage(path: string): Promise<Issue[]> {
   if (one('og:url') && one('og:url') !== expectedUrl) {
     issues.push({ level: 'error', message: `og:url debería ser ${expectedUrl} y es ${one('og:url')}` });
   }
-  // Mientras el sitio no se lanza, todas las páginas tienen que llevar noindex (esta comprobación se invierte el día del lanzamiento).
-  if (!meta.get('robots')?.some((value) => value.includes('noindex'))) {
-    issues.push({ level: 'error', message: 'falta noindex (el sitio todavía no está lanzado)' });
+
+  const hasNoindex = meta.get('robots')?.some((value) => /\bnoindex\b/i.test(value)) ?? false;
+  if (shouldBeIndexable && hasNoindex) {
+    issues.push({ level: 'error', message: 'tiene noindex, pero debería poder indexarse' });
+  }
+  if (!shouldBeIndexable && !hasNoindex) {
+    issues.push({ level: 'error', message: 'falta noindex (la página todavía no está lista para indexarse)' });
   }
 
   const image = one('og:image');
@@ -147,17 +151,29 @@ if (!existsSync(BUILD_DIR)) {
 
 let errors = 0;
 let warnings = 0;
-const pages = getPublishedPages().map((page) => derivePath(page));
+const pages = getPublishedPages().map((page) => ({
+  path: derivePath(page),
+  shouldBeIndexable: INDEXABLE_PAGE_IDS.has(page.id),
+}));
 
-for (const path of [...pages, '/robots.txt']) {
-  const issues = path === '/robots.txt' ? await checkRobotsTxt() : await checkPage(path);
+for (const page of pages) {
+  const issues = await checkPage(page.path, page.shouldBeIndexable);
   const failed = issues.some((issue) => issue.level === 'error');
-  console.log(`${failed ? '✗' : issues.length > 0 ? '!' : '✓'} ${path}`);
+  console.log(`${failed ? '✗' : issues.length > 0 ? '!' : '✓'} ${page.path}`);
   for (const issue of issues) {
-    console.log(`    ${issue.level === 'error' ? 'error' : 'aviso'}: ${issue.message}`);
+    console.log(`${issue.level === 'error' ? '    error: ' : '    aviso: '}${issue.message}`);
     if (issue.level === 'error') errors++;
     else warnings++;
   }
+}
+
+const robotsIssues = await checkRobotsTxt();
+const robotsFailed = robotsIssues.some((issue) => issue.level === 'error');
+console.log(`${robotsFailed ? '✗' : robotsIssues.length > 0 ? '!' : '✓'} /robots.txt`);
+for (const issue of robotsIssues) {
+  console.log(`${issue.level === 'error' ? '    error: ' : '    aviso: '}${issue.message}`);
+  if (issue.level === 'error') errors++;
+  else warnings++;
 }
 
 console.log(`\n${pages.length} páginas y robots.txt revisados: ${errors} errores, ${warnings} avisos.`);

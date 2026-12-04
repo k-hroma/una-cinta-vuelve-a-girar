@@ -35,6 +35,7 @@ describe('buildPageMeta', () => {
       href: `${SITE_URL}/lado-b/la-prensa`,
     });
     expect(meta).toContainEqual({ property: 'og:url', content: `${SITE_URL}/lado-b/la-prensa` });
+    expect(meta).toContainEqual({ name: 'robots', content: 'noindex' });
   });
 
   it('sin SEO propio usa el título de la página, su resumen y la imagen de la home', () => {
@@ -51,6 +52,7 @@ describe('buildPageMeta', () => {
     expect(meta).toContainEqual({ property: 'og:image', content: IMAGE_FOR_SHARING });
     expect(meta).toContainEqual({ property: 'og:image:width', content: '1200' });
     expect(meta).toContainEqual({ property: 'og:image:height', content: '630' });
+    expect(meta).toContainEqual({ name: 'robots', content: 'noindex' });
   });
 
   it('sin imagen en ningún lado no pone og:image y usa la tarjeta chica', () => {
@@ -70,6 +72,13 @@ describe('buildPageMeta', () => {
         'Texto de prueba de El Proyecto sobre la película Budge pregunta, seguirá preguntando (1987, Argentina).',
     });
     expect(meta).toContainEqual({ tagName: 'link', rel: 'canonical', href: `${SITE_URL}/` });
+    expect(meta.some((tag) => 'name' in tag && tag.name === 'robots')).toBe(false);
+  });
+
+  it('La película queda indexable', () => {
+    const meta = buildPageMeta(pagesWith(), '/lado-a/la-pelicula');
+
+    expect(meta).not.toContainEqual({ name: 'robots', content: 'noindex' });
   });
 
   it('acorta las descripciones muy largas sin cortar palabras', () => {

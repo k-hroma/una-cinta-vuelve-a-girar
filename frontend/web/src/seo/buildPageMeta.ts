@@ -9,6 +9,7 @@ import type { PagesById } from '../types/pagina';
 const DESCRIPTION_MAX_LENGTH = 160;
 const OG_IMAGE_WIDTH = 1200;
 const OG_IMAGE_HEIGHT = 630;
+const INDEXABLE_PAGE_IDS = new Set(['home', 'la-pelicula']);
 
 /** '/lado-b/vigilar/' y '/lado-b/vigilar' son la misma página; '/' se mantiene. */
 function normalizePath(pathname: string): string {
@@ -89,6 +90,6 @@ export function buildPageMeta(pages: PagesById, pathname: string): MetaDescripto
         ]
       : []),
     { name: 'twitter:card', content: image ? 'summary_large_image' : 'summary' },
-    { name: 'robots', content: 'noindex' },
+    ...(!INDEXABLE_PAGE_IDS.has(page.id) ? [{ name: 'robots', content: 'noindex' }] : []),
   ];
 }
