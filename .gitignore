@@ -4,3 +4,6 @@
 
 # Excepción: el ejemplo sí se versiona.
 !.env.example
+
+# Estado local del simulador de Cloudflare Wrangler.
+.wrangler/
