@@ -6,8 +6,11 @@ import { SITE_URL } from '../src/config/site.ts';
 
 const BUILD_DIR = 'build/client';
 const OUTPUT = join(BUILD_DIR, 'sitemap.xml');
+const SITEMAP_PAGE_IDS = new Set(['home', 'la-pelicula']);
 
-const urls = getPublishedPages().map((page) => `${SITE_URL}${derivePath(page)}`);
+const urls = getPublishedPages()
+  .filter((page) => SITEMAP_PAGE_IDS.has(page.id))
+  .map((page) => `${SITE_URL}${derivePath(page)}`);
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
