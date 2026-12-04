@@ -7,7 +7,6 @@ import {
   type LinksFunction,
   type MetaFunction,
 } from 'react-router';
-import faviconUrl from './assets/icons/nav-bar-play.svg';
 import RootLayout from './layout/RootLayout';
 import RouteErrorPage from './pages/public/RouteErrorPage';
 
@@ -17,7 +16,8 @@ import './styles/fonts.css';
 export const meta: MetaFunction = () => [{ title: 'una cinta vuelve a girar' }];
 
 export const links: LinksFunction = () => [
-  { rel: 'icon', type: 'image/svg+xml', href: faviconUrl },
+  { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
+  { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' },
 ];
 
 /** El documento HTML completo. React Router lo usa tanto al generar las páginas en el build como en el navegador. */
