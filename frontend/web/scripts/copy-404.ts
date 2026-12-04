@@ -1,5 +1,5 @@
-/**Rol: copia la página de respaldo que genera React Router a 404.html, para que el sitio publicado responda con estado 404 en las direcciones que no existen. Uso: node scripts/copy-404.ts (lo corre npm run build después de react-router build). */
-import { copyFileSync, existsSync } from 'node:fs';
+/**Rol: mueve la página de respaldo que genera React Router a 404.html, para que Workers la use como página 404 y el fallback no quede publicado con su propia URL. Uso: node scripts/copy-404.ts (lo corre npm run build después de react-router build). */
+import { existsSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 
 const BUILD_DIR = 'build/client';
@@ -11,5 +11,5 @@ if (!existsSync(FALLBACK)) {
   process.exit(1);
 }
 
-copyFileSync(FALLBACK, NOT_FOUND);
-console.log(`✓ ${NOT_FOUND} es una copia de ${FALLBACK}`);
+renameSync(FALLBACK, NOT_FOUND);
+console.log(`✓ ${NOT_FOUND} es el fallback; ${FALLBACK} ya no está publicado`);
