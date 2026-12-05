@@ -140,7 +140,6 @@ export default function LaPeliculaPage() {
     setAreControlsVisible(false);
   };
 
-
   const seek = (value: string) => {
     const nextTime = Number(value);
     const video = videoRef.current;
@@ -182,6 +181,7 @@ export default function LaPeliculaPage() {
 
   return (
     <section className="la-pelicula-page">
+      <h1 className="la-pelicula-page__sr-only">La película</h1>
       <div
         ref={playerRef}
         className="la-pelicula-page__player"
@@ -224,7 +224,7 @@ export default function LaPeliculaPage() {
                 type="range"
                 min="0"
                 max={duration || 0}
-                step="0.1"
+                step="1"
                 value={Math.min(currentTime, duration || 0)}
                 style={{
                   '--range-progress': `${duration ? (currentTime / duration) * 100 : 0}%`,
@@ -232,6 +232,7 @@ export default function LaPeliculaPage() {
                 onChange={(event) => seek(event.currentTarget.value)}
                 disabled={!duration}
                 aria-label="Posición de la película"
+                aria-valuetext={`${formatTime(currentTime)} de ${formatTime(duration)}`}
               />
               <span className="la-pelicula-page__time">
                 {formatTime(currentTime)} / {formatTime(duration)}
