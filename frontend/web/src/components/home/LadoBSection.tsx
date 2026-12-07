@@ -77,7 +77,7 @@ export default function LadoBSection({ pages: pagesData }: LadoBSectionProps) {
                 )}
                 {tags.length > 0 && (
                   <p className="lado-b-section__item-tags">
-                    [ {tags.join(', ')}, etc. ]
+                    [ {tags.join(', ')} ]
                   </p>
                 )}
               </li>
