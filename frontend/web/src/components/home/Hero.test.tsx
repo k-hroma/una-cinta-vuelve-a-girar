@@ -42,6 +42,15 @@ describe('Hero', () => {
     expect(image).not.toContain('loading="lazy"');
   });
 
+  it('los tres retratos son WebP', () => {
+    const portraits = render().match(/<img[^>]*class="hero-portrait-image"[^>]*>/g) ?? [];
+
+    expect(portraits).toHaveLength(3);
+    for (const portrait of portraits) {
+      expect(portrait).toMatch(/src="[^"]*\.webp"/);
+    }
+  });
+
   it('el CSS ya no carga el fondo como background-image', () => {
     const container = css.match(/\.hero-img-container \{[^}]*\}/)?.[0] ?? '';
 

@@ -1,7 +1,7 @@
 import type { PublishedPage } from '../config/navigation';
-import volverAVerImage from '../assets/img/volver-a-ver.png';
-import cintaSoporteImage from '../assets/img/la-cinta-y-el-soporte.png';
-import marioCelestinoImage from '../assets/img/mario-celestino.png';
+import volverAVerImage from '../assets/img/volver-a-ver.webp';
+import cintaSoporteImage from '../assets/img/la-cinta-y-el-soporte.webp';
+import marioCelestinoImage from '../assets/img/mario-celestino.webp';
 
 export const laPeliculaSectionIds = [
   'volver-a-ver',

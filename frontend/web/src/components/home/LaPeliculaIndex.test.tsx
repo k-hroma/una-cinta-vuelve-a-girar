@@ -47,4 +47,14 @@ describe('LaPeliculaIndex', () => {
       expect(preview).toContain('height="235"');
     }
   });
+
+  it('las fotos del hover son WebP', () => {
+    const html = render(createFakePaginas());
+    const previews = html.match(/<img[^>]*class="film-index__preview[^>]*>/g) ?? [];
+
+    expect(previews).toHaveLength(3);
+    for (const preview of previews) {
+      expect(preview).toMatch(/src="[^"]*\.webp"/);
+    }
+  });
 });
