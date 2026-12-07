@@ -24,7 +24,7 @@ describe('LadoBSection', () => {
         `<p class="lado-b-section__item-description">Resumen de prueba de ${id}</p>`,
       );
     }
-    expect(html.match(/<p class="lado-b-section__item-tags">\[ fotos, videos, etc\. \]<\/p>/g)).toHaveLength(10);
+    expect(html.match(/<p class="lado-b-section__item-tags">\[ fotos, videos \]<\/p>/g)).toHaveLength(10);
   });
 
   it('une todos los tags de una tarjeta', () => {
@@ -36,7 +36,7 @@ describe('LadoBSection', () => {
 
     const html = render(pages);
 
-    expect(html).toContain('[ fotos, textos, documentos, etc. ]');
+    expect(html).toContain('[ fotos, textos, documentos ]');
   });
 
   it('omite el párrafo de tags si no hay tags y el de resumen si no hay resumen', () => {
