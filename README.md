@@ -1,9 +1,11 @@
+> Copia actualizada el 5 de diciembre de 2026. El archivo original `README.md` se conserva sin cambios.
+
 # Una cinta vuelve a girar
 
 Sitio web del proyecto «Una cinta vuelve a girar», sobre la película «Budge pregunta, seguirá preguntando» (1987, Argentina). El contenido editorial se carga en Sanity Studio y el sitio se publica como HTML estático en Cloudflare Workers.
 
 - Sitio publicado: https://unacintavuelveagirar.ar
-- Worker (dirección provisoria de Cloudflare): https://una-cinta-vuelve-a-girar.khroma87.workers.dev
+- Worker: `una-cinta-vuelve-a-girar`. En `frontend/web/wrangler.jsonc`, `workers_dev` y `preview_urls` están desactivados.
 - Studio: https://una-cinta-vuelve-a-girar.sanity.studio (pide iniciar sesión con una cuenta del proyecto).
 
 ## Estado actual
@@ -14,7 +16,7 @@ Funciona de punta a punta:
 - El dominio `unacintavuelveagirar.ar` está registrado, con el DNS en Cloudflare, el sitio servido por HTTPS y `www` redirigido a la raíz.
 - El contenido de las páginas (resumen, tags, texto de El Proyecto, SEO) viene de Sanity.
 - La película se reproduce en HLS: nativo en Safari moderno y con `hls.js` en el resto, cargado solo en esa página.
-- El sitio responde 404 en las direcciones que no existen, y publica un sitemap con las 18 direcciones.
+- El sitio responde 404 en las direcciones que no existen y publica en el sitemap solo Inicio y La película (2 URLs). Las otras 16 páginas siguen accesibles, pero conservan `noindex`.
 - Publicar en Sanity reconstruye y publica el sitio solo, en uno a cuatro minutos.
 - Cada push a `main` reconstruye y publica el sitio.
 
@@ -23,7 +25,7 @@ Falta:
 - El diseño de las páginas y sus textos definitivos. Hoy las páginas interiores muestran una pantalla de relleno («Esta cinta todavía no está girando»).
 - El modelado del cuerpo de cada página en Sanity, que depende de ese diseño.
 - La parte de operación: roles para editores, guía de uso, CI, backup del contenido y monitoreo.
-- El lanzamiento: quitar el `noindex` provisorio y el checklist final.
+- Inicio y La película ya no llevan `noindex`; las otras 16 páginas sí. Quedan pendientes el checklist final y el envío del sitemap a Google Search Console.
 
 ## Stack
 
@@ -49,14 +51,14 @@ Archivos importantes del sitio:
 - `frontend/web/src/config/navigation.ts`: la fuente de verdad de qué páginas existen, cómo se llaman y en qué dirección viven. De acá salen las rutas, el menú y el sitemap.
 - `frontend/web/src/config/site.ts`: el nombre del sitio y la dirección definitiva (`SITE_URL`), que se usa en las URL canónicas y en el sitemap.
 - `frontend/web/src/routes.ts`: la lista de rutas de React Router, derivada de `navigation.ts`. Si se publica una página nueva, TypeScript obliga a registrar su archivo.
-- `frontend/web/src/root.tsx`: el documento HTML (head, body), los estilos globales y el favicon.
+- `frontend/web/src/root.tsx`: el documento HTML, el idioma actual (`es`) y el favicon, que se importa desde `src/assets/icons/nav-bar-play.svg`. También hay `favicon.ico` y `apple-touch-icon.png` en `public/`, pero `root.tsx` no los enlaza.
 - `frontend/web/src/layout/PagesLayout.tsx`: envuelve todas las páginas, carga el contenido del CMS una vez por página, arma las etiquetas SEO y atrapa los errores.
 - `frontend/web/src/services/`: la capa de datos. `index.ts` es el punto de entrada; adentro están las interfaces (`paginasService.ts`, `videoService.ts`), las implementaciones de Sanity (`sanity/`) y los servicios falsos para tests (`fake/`).
 - `frontend/web/src/types/`: los tipos propios del sitio (`pagina.ts`, `video.ts`).
 - `frontend/web/src/seo/buildPageMeta.ts`: arma el título, la descripción, la canónica y las etiquetas de Open Graph de cada página.
 - `frontend/web/src/hooks/useHls.ts`: conecta el reproductor con la lista HLS, elige el camino nativo o `hls.js` y maneja los errores.
-- `frontend/web/scripts/check-seo.ts`, `check-hls-chunk.ts`, `copy-404.ts` y `build-sitemap.ts`: los verificadores y las dos tareas de build (página 404 y sitemap).
-- `frontend/web/wrangler.jsonc`: la configuración del Worker que publica el sitio.
+- `frontend/web/scripts/check-seo.ts`, `check-hls-chunk.ts`, `copy-404.ts` y `build-sitemap.ts`: los verificadores y las dos tareas de build (página 404 y sitemap). `check-seo.ts` comprueba que Inicio y La película no tengan `noindex`, y que las demás páginas publicadas sí lo tengan.
+- `frontend/web/wrangler.jsonc`: la configuración del Worker. Define `404-page`, quita la barra final de las rutas y desactiva las direcciones `workers.dev` y de versión.
 - `frontend/web/public/robots.txt`: permite el rastreo y apunta al sitemap.
 
 Archivos importantes del Studio:
@@ -69,10 +71,10 @@ Archivos importantes del Studio:
 
 - **El sitio es estático.** En el build, React Router ejecuta el loader de cada página en Node, lee el contenido de Sanity, genera el HTML y lo guarda en `build/client`. El visitante recibe HTML ya escrito, con el contenido y las etiquetas SEO adentro.
 - **El navegador hidrata, no consulta el CMS.** El cliente de Sanity se carga solo si algo lo pide explícitamente; el contenido ya viene en el HTML.
-- **El video es la excepción.** La página de La película pide la lista HLS y, en los navegadores que no reproducen HLS solos, descarga `hls.js` con una importación dinámica. Ese archivo no viaja al resto del sitio.
+- **El video es la excepción.** La página de La película pide la lista HLS y, en los navegadores que no reproducen HLS solos, descarga `hls.js` con una importación dinámica. Ese archivo no viaja al resto del sitio. Sus controles se pueden alcanzar con el teclado, aparecen al recibir foco visible y anuncian la posición mediante `aria-valuetext`.
 - **Los errores de contenido se ven dentro del layout.** Si el CMS no responde, se muestra la pantalla de error con el menú y el botón de reintentar, no una página en blanco.
 - **Las direcciones inexistentes responden 404 de verdad.** El build copia la página de respaldo a `404.html` y Workers la devuelve con estado 404.
-- **El sitemap se genera solo.** El build escribe `sitemap.xml` con las páginas publicadas de `navigation.ts`, así no se desincroniza cuando se agrega o se quita una página.
+- **El sitemap se genera en el build.** Aunque las rutas salen de `navigation.ts`, `build-sitemap.ts` limita el archivo a los IDs `home` y `la-pelicula`, las dos páginas confirmadas para el lanzamiento.
 
 ## Puesta en marcha local
 
@@ -118,7 +120,7 @@ En `frontend/web`:
 
 - `npm run dev`: servidor de desarrollo.
 - `npm run build`: verifica tipos, genera el sitio, crea el `404.html` y el `sitemap.xml`.
-- `npm run preview`: sirve el resultado del build en http://127.0.0.1:4173.
+- `npm run preview`: sirve el resultado del build en http://127.0.0.1:4173. Para probar el comportamiento real de Workers, corré `npx wrangler dev` desde `frontend/web`.
 - `npm test`: los tests que no usan red.
 - `npm run test:cms`: el test que consulta el CMS real. Necesita `.env.local` y conexión.
 - `npm run check`: lint y tipos.
@@ -167,12 +169,12 @@ Los borradores no disparan nada. Si un cambio no aparece, el orden para revisar 
 
 - Plataforma: Cloudflare Workers con assets estáticos.
 - Worker: `una-cinta-vuelve-a-girar`.
-- Root directory: `frontend/web`.
+- Root directory: `frontend/web`. Ejecutá los comandos de Wrangler desde esa carpeta.
 - Build command: `npm run build`. Deploy command: `npx wrangler deploy`.
 - Variable de build: `NODE_VERSION = 24`.
 - Variables de build: las tres `VITE_SANITY_*`.
 - Carpeta publicada: `build/client`, declarada en `wrangler.jsonc`.
-- Manejo de direcciones inexistentes: `not_found_handling: "404-page"`, con el `404.html` que genera el build.
+- Manejo de direcciones inexistentes: `not_found_handling: "404-page"`, con el `404.html` que genera el build. `html_handling: "drop-trailing-slash"` redirige las páginas con barra final a la versión sin barra.
 - Sitemap: `https://unacintavuelveagirar.ar/sitemap.xml`, generado en el build y referenciado desde `robots.txt`.
 
 ## Studio hospedado
@@ -184,9 +186,9 @@ Los borradores no disparan nada. Si un cambio no aparece, el orden para revisar 
 
 ## Pruebas y verificadores
 
-- `npm test` corre 100 tests y omite 1 (el que consulta el CMS real).
+- `npm test` ejecuta la suite local. El test que consulta el CMS real necesita conexión y se corre con `npm run test:cms`; el total de pruebas puede cambiar con cada commit.
 - `npm run test:cms` corre ese test contra Sanity.
-- `npm run check:seo` revisa, sobre el HTML generado, que cada página tenga un solo título, una descripción de hasta 160 caracteres, la canónica correcta, las etiquetas de Open Graph y la tarjeta de Twitter, y que hoy todas lleven `noindex`.
+- `npm run check:seo` revisa, sobre el HTML generado, títulos no vacíos, descripciones de hasta 160 caracteres, canónicas, etiquetas de Open Graph y Twitter, y `noindex` según la página: Inicio y La película quedan indexables; las demás publicadas no.
 - `npm run check:hls` revisa que `hls.js` esté en un solo archivo, que solo lo pida el código de La película y que ninguna página HTML lo precargue.
 
 Los dos verificadores necesitan un build previo y no corren en Cloudflare: se corren a mano.
@@ -215,9 +217,9 @@ Operación (fase 8 del plan, pendiente):
 
 Lanzamiento (fase 9 del plan, pendiente):
 
-- Quitar el `noindex` de todas las páginas y actualizar la comprobación de `npm run check:seo` para que exija que ya no esté.
-- Revisar el sitemap una vez levantado el `noindex` y darlo de alta en Google Search Console.
-- Checklist final de lanzamiento: dominio, HTTPS, `www`, 404, rendimiento y contenido revisado.
+- Cuando una página interior tenga contenido definitivo, actualizar las listas de páginas indexables en `buildPageMeta.ts` y `check-seo.ts`, y agregarla al sitemap solo si está lista.
+- Enviar el sitemap actual (Inicio y La película) a Google Search Console e inspeccionar esas dos URLs.
+- Checklist final pendiente: idioma `es-AR`, control automático del largo de títulos, favicon enlazado desde `root.tsx`, dominio, HTTPS, `www`, 404, rendimiento y contenido revisado.
 
 Rendimiento y detalles técnicos:
 
@@ -229,7 +231,7 @@ Rendimiento y detalles técnicos:
 ## Notas
 
 - La dirección canónica del sitio es `https://unacintavuelveagirar.ar` y coincide con el dominio publicado. Está en `src/config/site.ts` y en el sitemap.
-- Todas las páginas llevan `noindex` mientras el sitio no esté lanzado. Es provisorio y se quita en la fase 9; hasta entonces, el sitemap lista direcciones que piden no ser indexadas.
+- Solo Inicio y La película son indexables y aparecen en el sitemap. Las otras 16 páginas publicadas permanecen con `noindex` hasta que tengan contenido definitivo.
 - El sitio es estático: un cambio de código necesita un push; un cambio de contenido necesita publicar en el Studio.
 - El contenido publicado es de lectura pública; los borradores no.
 - La zona DNS y el Worker viven en la cuenta de Cloudflare del desarrollo. Cuando el proyecto se entregue, hay que definir si esa cuenta pasa al cliente o se comparte el acceso.
