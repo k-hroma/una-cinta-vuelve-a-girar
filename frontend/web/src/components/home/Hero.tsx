@@ -3,9 +3,9 @@ import type { MouseEvent } from 'react';
 import { Link } from 'react-router';
 import { derivePath, getPublishedPages } from '../../config/navigation';
 
-import portraitOne from '../../assets/img/foto-willi.png';
-import portraitTwo from '../../assets/img/foto-el-negro.png';
-import portraitThree from '../../assets/img/foto-oscar.png';
+import portraitOne from '../../assets/img/foto-willi.webp';
+import portraitTwo from '../../assets/img/foto-el-negro.webp';
+import portraitThree from '../../assets/img/foto-oscar.webp';
 
 import heroFallback from '../../assets/img/home-foto-ppal.jpg';
 import heroAvif640 from '../../assets/img/hero/home-hero-640.avif';

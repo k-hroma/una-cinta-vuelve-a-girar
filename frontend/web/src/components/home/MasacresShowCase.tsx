@@ -3,10 +3,33 @@ import { derivePath, getPublishedPages } from '../../config/navigation';
 
 
 import cuantasMasacres from '../../assets/img/foto-cuantas-masacres.jpg';
-import cuantasMasacresRetrato from '../../assets/img/foto-willi-tratamiento.png';
+import cuantasMasacresAvif640 from '../../assets/img/masacres/cuantas-masacres-640.avif';
+import cuantasMasacresAvif960 from '../../assets/img/masacres/cuantas-masacres-960.avif';
+import cuantasMasacresAvif1440 from '../../assets/img/masacres/cuantas-masacres-1440.avif';
+import cuantasMasacresWebp640 from '../../assets/img/masacres/cuantas-masacres-640.webp';
+import cuantasMasacresWebp960 from '../../assets/img/masacres/cuantas-masacres-960.webp';
+import cuantasMasacresWebp1440 from '../../assets/img/masacres/cuantas-masacres-1440.webp';
+import cuantasMasacresRetrato from '../../assets/img/foto-willi-tratamiento.webp';
 
 import '../../styles/components/home/masacres-showcase.css';
 
+
+// Foto del panel izquierdo en tres anchos y dos formatos, generados desde foto-cuantas-masacres.jpg con sharp-cli.
+const cuantasMasacresAvifSrcSet = [
+  `${cuantasMasacresAvif640} 640w`,
+  `${cuantasMasacresAvif960} 960w`,
+  `${cuantasMasacresAvif1440} 1440w`,
+].join(', ');
+
+const cuantasMasacresWebpSrcSet = [
+  `${cuantasMasacresWebp640} 640w`,
+  `${cuantasMasacresWebp960} 960w`,
+  `${cuantasMasacresWebp1440} 1440w`,
+].join(', ');
+
+// Desde 768px el panel ocupa la mitad de la ventana. En pantallas angostas mide unos 500px de alto
+// y la foto se recorta a lo ancho, así que se muestra más grande que la ventana: pedimos hasta 600px.
+const CUANTAS_MASACRES_SIZES = '(min-width: 768px) 50vw, 600px';
 
 export default function MasacresShowCase() {
   const masacresNombrar = getPublishedPages().find(
@@ -25,13 +48,25 @@ export default function MasacresShowCase() {
     <section className="masacres-showcase">
       {/* Panel izquierdo: foto de fondo + cuadrado amarillo */}
       <article className="masacres-showcase__panel masacres-showcase__panel--nombrar">
-        <img
-          src={cuantasMasacres}
-          alt="foto de archivo"
-          className="masacres-showcase__background"
-          loading="lazy"
-          decoding="async"
-        />
+        <picture>
+          <source
+            type="image/avif"
+            srcSet={cuantasMasacresAvifSrcSet}
+            sizes={CUANTAS_MASACRES_SIZES}
+          />
+          <source
+            type="image/webp"
+            srcSet={cuantasMasacresWebpSrcSet}
+            sizes={CUANTAS_MASACRES_SIZES}
+          />
+          <img
+            src={cuantasMasacres}
+            alt="foto de archivo"
+            className="masacres-showcase__background"
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
 
         <div className="masacres-showcase__content">
           <div
@@ -47,6 +82,7 @@ export default function MasacresShowCase() {
           </Link>
         </div>
       </article>
+
       {/* Panel derecho: fondo amarillo + retrato */}
       <article className="masacres-showcase__panel masacres-showcase__panel--filmar">
         <div className="masacres-showcase__content">
