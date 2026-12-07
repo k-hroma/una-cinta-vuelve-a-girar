@@ -34,4 +34,17 @@ describe('LaPeliculaIndex', () => {
     expect(html).not.toContain('Resumen de prueba de mario-celestino');
     expect(html.match(/film-index__description/g)).toHaveLength(2);
   });
+
+  it('carga las fotos del hover recién cuando se acercan a la pantalla', () => {
+    const html = render(createFakePaginas());
+    const previews = html.match(/<img[^>]*class="film-index__preview[^>]*>/g) ?? [];
+
+    expect(previews).toHaveLength(3);
+    for (const preview of previews) {
+      expect(preview).toContain('loading="lazy"');
+      expect(preview).toContain('decoding="async"');
+      expect(preview).toContain('width="345"');
+      expect(preview).toContain('height="235"');
+    }
+  });
 });

@@ -39,7 +39,6 @@ export default function LaPeliculaIndex({ pages }: LaPeliculaIndexProps) {
       },
     ];
   });
-
   return (
     <section className="film-index">
       {/* Fotos del hover: una por sección, todas en el centro */}
@@ -49,6 +48,10 @@ export default function LaPeliculaIndex({ pages }: LaPeliculaIndexProps) {
             key={section.id}
             src={section.image}
             alt=""
+            width={345}
+            height={235}
+            loading="lazy"
+            decoding="async"
             className={`film-index__preview${activeId === section.id ? ' film-index__preview--active' : ''
               }`}
           />
@@ -57,7 +60,6 @@ export default function LaPeliculaIndex({ pages }: LaPeliculaIndexProps) {
       <p className="film-index__eyebrow">
         [ La película ]
       </p>
-
       <nav
         className="film-index__navigation"
         aria-label="Secciones de La película"

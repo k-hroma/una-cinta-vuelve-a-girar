@@ -51,7 +51,6 @@ export default function Footer() {
           </p>
           <p className="footer-copy footer-date">Realizada en 2026</p>
         </section>
-
         <section className="footer-institution">
           <p className="footer-copy">
             Máster en Archivo Cinematográfico y Audiovisual
@@ -63,6 +62,10 @@ export default function Footer() {
             className="footer-logo"
             src={footerLogo}
             alt="Elías Querejeta Zine Eskola"
+            width={154}
+            height={37}
+            loading="lazy"
+            decoding="async"
           />
 
           <p className="footer-copy footer-license">

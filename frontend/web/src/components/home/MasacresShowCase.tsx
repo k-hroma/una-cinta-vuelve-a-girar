@@ -29,6 +29,8 @@ export default function MasacresShowCase() {
           src={cuantasMasacres}
           alt="foto de archivo"
           className="masacres-showcase__background"
+          loading="lazy"
+          decoding="async"
         />
 
         <div className="masacres-showcase__content">
@@ -45,14 +47,15 @@ export default function MasacresShowCase() {
           </Link>
         </div>
       </article>
-
       {/* Panel derecho: fondo amarillo + retrato */}
       <article className="masacres-showcase__panel masacres-showcase__panel--filmar">
         <div className="masacres-showcase__content">
           <img
             src={cuantasMasacresRetrato}
-            alt="retrato Willi Argarañaz"
+            alt="retrato Willi Argarañaz"
             className="masacres-showcase__media"
+            loading="lazy"
+            decoding="async"
           />
           <h2 className="masacres-showcase__title">
             Cuántas masacres podemos filmar
