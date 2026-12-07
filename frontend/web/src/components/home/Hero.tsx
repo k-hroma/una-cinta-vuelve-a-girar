@@ -7,6 +7,16 @@ import portraitOne from '../../assets/img/foto-willi.png';
 import portraitTwo from '../../assets/img/foto-el-negro.png';
 import portraitThree from '../../assets/img/foto-oscar.png';
 
+import heroFallback from '../../assets/img/home-foto-ppal.jpg';
+import heroAvif640 from '../../assets/img/hero/home-hero-640.avif';
+import heroAvif960 from '../../assets/img/hero/home-hero-960.avif';
+import heroAvif1280 from '../../assets/img/hero/home-hero-1280.avif';
+import heroAvif1920 from '../../assets/img/hero/home-hero-1920.avif';
+import heroWebp640 from '../../assets/img/hero/home-hero-640.webp';
+import heroWebp960 from '../../assets/img/hero/home-hero-960.webp';
+import heroWebp1280 from '../../assets/img/hero/home-hero-1280.webp';
+import heroWebp1920 from '../../assets/img/hero/home-hero-1920.webp';
+
 import playIcon from '../../assets/icons/nav-bar-play.svg';
 
 import '../../styles/components/home/hero-styles.css';
@@ -18,6 +28,22 @@ const REVEAL_ZONE = {
   yMin: 0.2,
   yMax: 0.8,
 };
+
+// Fondo del hero en cuatro anchos y dos formatos, generados desde home-foto-ppal.jpg con sharp-cli.
+// El navegador elige el más chico que alcance según el ancho de pantalla; el JPG queda de respaldo.
+const heroAvifSrcSet = [
+  `${heroAvif640} 640w`,
+  `${heroAvif960} 960w`,
+  `${heroAvif1280} 1280w`,
+  `${heroAvif1920} 1920w`,
+].join(', ');
+
+const heroWebpSrcSet = [
+  `${heroWebp640} 640w`,
+  `${heroWebp960} 960w`,
+  `${heroWebp1280} 1280w`,
+  `${heroWebp1920} 1920w`,
+].join(', ');
 
 const portraits = [
   {
@@ -80,6 +106,20 @@ export default function Hero() {
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       >
+        <picture className="hero-background">
+          <source type="image/avif" srcSet={heroAvifSrcSet} sizes="100vw" />
+          <source type="image/webp" srcSet={heroWebpSrcSet} sizes="100vw" />
+          <img
+            src={heroFallback}
+            alt=""
+            width={1920}
+            height={940}
+            fetchPriority="high"
+            decoding="async"
+            className="hero-background-image"
+          />
+        </picture>
+
         <div className="hero-txt-container">
           <p className="hero-lado-a">[ Lado A ]</p>
           <h1 className="hero-title">
@@ -87,7 +127,6 @@ export default function Hero() {
           </h1>
           <p className="hero-sub-title">Budge pregunta, seguirá preguntando</p>
         </div>
-
         {portraits.map((portrait) => (
           <figure
             key={portrait.id}
