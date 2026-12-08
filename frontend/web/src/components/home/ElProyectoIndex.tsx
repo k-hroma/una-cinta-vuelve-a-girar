@@ -15,7 +15,7 @@ export default function ElProyectoIndex({
   return (
     <section className="el-proyecto-home-section">
       <div className="text-container">
-        <p className='label-el-proyecto-index'>[EL proyecto]</p>
+        <p className='label-el-proyecto-index'>[El proyecto]</p>
         {projectDescription.map((paragraph, paragraphIndex) => (
           <p key={paragraphIndex} className='description-el-proyect-index'>
             {paragraph.map((fragment, fragmentIndex) =>

@@ -127,10 +127,10 @@ export const pageModels = [
     nav: { emphasis: 'large' },
   },
   {
-    id: 'el-mundo-en-el-que-ocurrio',
-    title: 'El mundo en el que ocurrió',
+    id: 'el-mundo-en-el-que-ocurrieron-las-cosas',
+    title: 'El mundo en el que ocurrieron las cosas',
     section: 'b',
-    slug: 'el-mundo-en-el-que-ocurrio',
+    slug: 'el-mundo-en-el-que-ocurrieron-las-cosas',
     publicationStatus: 'draft',
     kind: 'intro',
   },
