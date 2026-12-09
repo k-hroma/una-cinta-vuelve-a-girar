@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { isRouteErrorResponse, useLocation, useRouteError } from 'react-router';
 import ActionLink from '../../components/ui/ActionLink';
 import Eyebrow from '../../components/ui/Eyebrow';
-import { ContentUnavailableError } from '../../services';
+import { ContentUnavailableError } from '../../services/errors';
 import '../../styles/pages/public/route-error-page.css';
 
 type ErrorMessage = {
@@ -35,7 +35,6 @@ function describeError(error: unknown): ErrorMessage {
     canRetry: false,
   };
 }
-
 export default function RouteErrorPage() {
   const error = useRouteError();
   const location = useLocation();
