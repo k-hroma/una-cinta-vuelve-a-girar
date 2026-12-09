@@ -1,4 +1,4 @@
-/**Rol: punto de entrada público de la capa de servicios. Los componentes y loaders importan desde acá y nunca desde services/sanity/. */
+/**Rol: punto de entrada de la capa de servicios para los loaders, que corren al generar el sitio. Nunca se importa desde services/sanity/. El código que llega al navegador (componentes) no importa este archivo, porque arrastraría el cliente de Sanity: usa services/errors o los tipos de cada servicio. */
 import type { PaginasService } from './paginasService';
 import type { VideoService } from './videoService';
 import { createSanityPaginasService } from './sanity/sanityPaginasService';

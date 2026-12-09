@@ -15,16 +15,45 @@
           {
             "group": ["**/config/env", "**/config/env.ts"],
             "message": "Las variables de entorno de Sanity solo se leen desde src/services/."
+          },
+          {
+            "regex": "^(\\.\\./)+services$",
+            "message": "src/services/index.ts arrastra el cliente de Sanity al navegador. Los componentes importan desde src/services/errors o desde los tipos de cada servicio; solo los loaders usan services/index."
           }
         ]
       }
     ]
   },
-  "overrides": [
+    "overrides": [
     {
       "files": ["src/root.tsx", "src/layout/PagesLayout.tsx", "src/pages/**"],
       "rules": {
         "react/only-export-components": "off"
+      }
+    },
+    {
+      "files": [
+        "src/layout/pagesLoader.ts",
+        "src/pages/public/LadoA/laPeliculaLoader.ts",
+        "src/**/*.test.ts",
+        "src/**/*.test.tsx"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@sanity/*", "groq", "next-sanity"],
+                "message": "Sanity solo se usa dentro de src/services/. Los componentes piden datos a través de los servicios."
+              },
+              {
+                "group": ["**/config/env", "**/config/env.ts"],
+                "message": "Las variables de entorno de Sanity solo se leen desde src/services/."
+              }
+            ]
+          }
+        ]
       }
     },
     {
