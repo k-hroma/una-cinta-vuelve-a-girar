@@ -19,3 +19,25 @@
   font-style: normal;
   font-display: swap;
 }
+
+/* ─── Respaldo de BootzyTM mientras carga ─
+   Arial (o Helvetica) ajustada para ocupar el mismo ancho y alto de línea que BootzyTM,
+   así el texto no salta cuando llega la fuente. Valores calculados con las métricas de
+   BootzyTM.otf y de Arial sobre un texto en español: si cambia la fuente, hay que recalcularlos. */
+@font-face {
+  font-family: 'BootzyTM Fallback';
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 77.39%;
+  ascent-override: 96.91%;
+  descent-override: 32.3%;
+  line-gap-override: 12.92%;
+}
+
+/* ─── Signos que BootzyTM no tiene ─
+   ¿ ¡ « » se dibujan con Arial sin achicar. Si fueran con el respaldo de arriba, se verían
+   más chicos que el resto del texto. */
+@font-face {
+  font-family: 'BootzyTM Signos';
+  src: local('Arial'), local('Helvetica');
+  unicode-range: U+00A1, U+00AB, U+00BB, U+00BF;
+}
