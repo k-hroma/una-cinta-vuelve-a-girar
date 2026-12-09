@@ -1,0 +1,12 @@
+# Headers del sitio (Cloudflare Workers). Se copia tal cual a build/client.
+# No poner Cache-Control en la regla /*: si dos reglas lo definen, Cloudflare junta los valores.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), fullscreen=(self)
+  Strict-Transport-Security: max-age=604800
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
