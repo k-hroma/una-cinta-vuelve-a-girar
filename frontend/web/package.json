@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
-    "build": "npm run typecheck && react-router build && node scripts/copy-404.ts && node scripts/build-sitemap.ts && npm run check:hls && npm run check:seo",
+    "build": "npm run typecheck && react-router build && node scripts/copy-404.ts && node scripts/build-sitemap.ts && npm run check:hls && npm run check:seo && npm run check:headers",
     "lint": "oxlint",
     "typecheck": "react-router typegen && tsc -b --pretty false",
     "check": "npm run lint && npm run typecheck",
@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "test:cms": "vitest run --mode cms src/services/sanity/paginas.cms.test.ts",
     "check:seo": "node scripts/check-seo.ts",
-    "check:hls": "node scripts/check-hls-chunk.ts"
+    "check:hls": "node scripts/check-hls-chunk.ts",
+    "check:headers": "node scripts/check-headers.ts"
   },
   "dependencies": {
     "@sanity/client": "^8.16.0",
