@@ -7,3 +7,6 @@
 
 # Estado local del simulador de Cloudflare Wrangler.
 .wrangler/
+
+% prompts 
+docs/
