@@ -48,4 +48,37 @@ jobs:
         run: npm test
 
       - name: Build y chequeos (tipos, sitio, sitemap, hls.js y SEO)
-        run: npm run build
+        run: npm run
+
+  studio:
+    name: Studio
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node (la versión del archivo .nvmrc)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Cargar las variables públicas del Studio
+        run: cp .env.example .env
+
+      - name: Tipos
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npx eslint .
+
+      - name: Build del Studio
+        run: npx sanity build --yes

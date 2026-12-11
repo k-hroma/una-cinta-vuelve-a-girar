@@ -1,0 +1,35 @@
+name: Auditoría de dependencias
+
+on:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "frontend/web/package*.json"
+      - "studio/package*.json"
+
+permissions:
+  contents: read
+
+jobs:
+  auditoria:
+    name: Auditoría de dependencias
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node (la versión del archivo .nvmrc)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Sitio (falla con vulnerabilidades altas o críticas)
+        working-directory: frontend/web
+        run: npm audit --audit-level=high
+
+      - name: Studio (falla solo con vulnerabilidades críticas)
+        working-directory: studio
+        run: npm audit --audit-level=critical
