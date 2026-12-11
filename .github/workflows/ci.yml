@@ -48,7 +48,7 @@ jobs:
         run: npm test
 
       - name: Build y chequeos (tipos, sitio, sitemap, hls.js y SEO)
-        run: npm run
+        run: npm run build
 
   studio:
     name: Studio
