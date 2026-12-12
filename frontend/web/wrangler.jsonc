@@ -3,6 +3,7 @@
   "compatibility_date": "2026-11-25",
   "workers_dev": false,
   "preview_urls": false,
+  "previews": {},
   "assets": {
     "directory": "./build/client",
     "not_found_handling": "404-page",
