@@ -316,16 +316,19 @@ El build debe terminar correctamente antes de desplegar.
 
 ## CI/CD
 
-GitHub Actions revisa el frontend en Node 22.22 y Node 24.
+GitHub Actions revisa el sitio en Node 22.22 y Node 24.
 
-El workflow de dependencias audita:
+El workflow `CI` ejecuta:
 
-- `frontend/web`
-- `studio`
+- `npm run lint`
+- `npm test`
+- `npm run build`
 
-La auditoría del Studio falla solo ante vulnerabilidades críticas. El sitio falla ante vulnerabilidades altas o críticas.
+El build incluye el prerender, el sitemap y los chequeos de HLS, SEO y headers.
 
-Hay que revisar el paso de build del workflow `CI`: actualmente contiene `npm run` sin un script explícito.
+El workflow de dependencias audita `frontend/web` y `studio`. La auditoría del Studio falla solo ante vulnerabilidades críticas. El sitio falla ante vulnerabilidades altas o críticas.
+
+`main` tiene que integrarse mediante pull request después de que los checks requeridos estén en verde.
 
 ## Operación pendiente
 
@@ -335,7 +338,6 @@ Hay que revisar el paso de build del workflow `CI`: actualmente contiene `npm ru
 - Notificaciones de builds fallidos.
 - Monitoreo básico.
 - Documentación de traspaso.
-- Protección de `main`.
 - Checklist de lanzamiento.
 - Alta en Google Search Console.
 - Comprobación final de dominio, HTTPS, 404 y Core Web Vitals.
