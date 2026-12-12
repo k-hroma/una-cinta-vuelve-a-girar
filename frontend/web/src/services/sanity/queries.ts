@@ -17,7 +17,7 @@ export function fetchPaginaDocs(): Promise<PaginaDoc[]> {
   return sanityClient.fetch<PaginaDoc[]>(PAGINAS_QUERY);
 }
 
-export const VIDEO_QUERY = `*[_type == "video"] | order(_updatedAt desc) [0] {
+export const VIDEO_QUERY = `*[_id == "28a992f9-0640-4570-bf39-427e954ece91"][0] {
   urlHls
 }`;
 
