@@ -12,6 +12,7 @@ const SECURITY_HEADERS = [
   "x-frame-options",
   "permissions-policy",
   "strict-transport-security",
+  "content-security-policy-report-only",
 ];
 
 type Issue = { level: "error"; message: string };
