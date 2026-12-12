@@ -325,17 +325,13 @@ El workflow de dependencias audita:
 
 La auditoría del Studio falla solo ante vulnerabilidades críticas. El sitio falla ante vulnerabilidades altas o críticas.
 
-Hay que revisar el paso de build del workflow `CI`: actualmente contiene `npm run` sin un script explícito.
-
 ## Operación pendiente
 
 - Roles y personas con acceso a Cloudflare y Sanity.
-- Activación de 2FA.
 - Exportación y restauración del contenido.
 - Notificaciones de builds fallidos.
 - Monitoreo básico.
 - Documentación de traspaso.
-- Protección de `main`.
 - Checklist de lanzamiento.
 - Alta en Google Search Console.
 - Comprobación final de dominio, HTTPS, 404 y Core Web Vitals.
