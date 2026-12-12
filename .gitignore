@@ -9,4 +9,5 @@
 .wrangler/
 
 % prompts 
-docs/
+docs/github
+docs/prompts
