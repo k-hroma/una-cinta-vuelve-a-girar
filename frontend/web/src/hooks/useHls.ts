@@ -1,4 +1,4 @@
-/**Rol: conecta el <video> de La película con la lista de reproducción HLS. En Safari moderno usa la reproducción nativa (no descarga la librería); en el resto, pide hls.js con import dinámico y, si no puede, cae al modo nativo. También avisa cuando la película no está disponible o no se puede reproducir. */
+/**Rol: conecta el <video> de La película con la lista de reproducción HLS cuando la persona decide reproducir. En Safari moderno usa la reproducción nativa (no descarga la librería); en el resto, pide hls.js con import dinámico y, si no puede, cae al modo nativo. También avisa cuando la película no está disponible o no se puede reproducir. */
 import { useEffect, useState, type RefObject } from 'react';
 import type Hls from 'hls.js';
 
@@ -95,11 +95,13 @@ function isValidHlsUrl(url: string | undefined): url is string {
 /**
  * Prepara el video para reproducir la película en HLS.
  * `src` es la lista de reproducción (.m3u8) del proveedor.
- * La librería se pide con `import('hls.js')` dentro del efecto: Vite la arma en un archivo aparte que solo se descarga en la página que usa este hook.
+ * `enabled` indica que la persona ya eligió reproducir.
+ * La librería se pide con `import('hls.js')` dentro del efecto: Vite la arma en un archivo aparte que solo se descarga cuando se habilita el reproductor.
  */
 export function useHls(
   videoRef: RefObject<HTMLVideoElement | null>,
   src: string | undefined,
+  enabled: boolean,
 ): HlsPlayback {
   const [status, setStatus] = useState<HlsStatus>('idle');
   const [error, setError] = useState<HlsErrorReason | null>(null);
@@ -111,6 +113,12 @@ export function useHls(
   const playbackError = safeSrc ? error : null;
 
   useEffect(() => {
+    if (!enabled) {
+      setStatus('idle');
+      setError(null);
+      return;
+    }
+
     const video = videoRef.current;
     if (!video || !safeSrc) return;
 
@@ -213,7 +221,7 @@ export function useHls(
       detachNative?.();
       player?.destroy();
     };
-  }, [videoRef, safeSrc]);
+  }, [enabled, videoRef, safeSrc]);
 
   return { status: playbackStatus, error: playbackError };
 }
