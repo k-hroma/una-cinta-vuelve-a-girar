@@ -16,22 +16,27 @@ El sitio está desplegado en producción y funciona de punta a punta.
 - Las etiquetas SEO, canónicas, Open Graph y `noindex` se generan durante el build.
 - Home y La película pueden indexarse.
 - Las páginas interiores todavía pueden mostrar una pantalla de relleno.
+- El Studio presenta La película como documento singleton.
 - La página 404 se publica como `404.html`.
 - Las imágenes usan AVIF, WebP y cargas diferidas.
-- La película usa HLS con reproducción nativa o `hls.js`.
+- La película usa HLS y conecta el stream recién cuando la persona elige reproducir.
+- El foco, el teclado y el Narrador se verificaron manualmente en el reproductor.
 - El dominio usa HTTPS y `www` redirige a la raíz.
 - Los assets con hash tienen caché inmutable.
 - El build incluye verificadores de SEO, HLS y headers.
+- HSTS está en 30 días y CSP sigue en modo `Report-Only`.
+- El runbook operativo está en `docs/operacion-y-traspaso.md`.
+- PageSpeed Insights, laboratorio (13 de diciembre de 2026): Home obtuvo 99 en móvil y 100 en escritorio; La película obtuvo 100 en ambos. Accesibilidad y SEO: 100 en las cuatro mediciones; Buenas prácticas: 96. No hay datos de campo.
 
 Falta principalmente:
 
 - Diseñar y completar las páginas interiores.
 - Modelar el cuerpo definitivo de las páginas en Sanity.
-- Agregar subtítulos y una transcripción a la película.
-- Definir un poster definitivo y revisar la carga inicial del video.
-- Completar una CSP, el monitoreo y los procedimientos operativos.
-- Configurar protección de `main`, backups y traspaso de cuentas.
-- Medir rendimiento real y completar el checklist de lanzamiento.
+- Elegir una miniatura/poster definitivo para la película y preparar una transcripción. Los subtítulos actuales están incorporados a la imagen y no se pueden activar o desactivar.
+- Revisar los reportes de CSP antes de considerar una política aplicada; no habilitar `'unsafe-inline'` para silenciarlos.
+- Confirmar las tareas operativas externas: accesos y 2FA, alertas, monitoreo y pruebas reales de exportación/restauración de Sanity.
+- Verificar Search Console y analítica antes del lanzamiento.
+- Obtener métricas de campo de Core Web Vitals: PageSpeed no encontró datos de usuarios reales en la medición del 13 de diciembre de 2026.
 
 ## Stack
 
@@ -259,17 +264,17 @@ La página de La película:
 
 - Usa reproducción nativa en navegadores compatibles.
 - Descarga `hls.js` con importación dinámica en otros navegadores.
-- Usa `preload="metadata"`.
+- Usa `preload="none"` y conecta el stream HLS después de que la persona elige reproducir.
 - Reintenta errores fatales de red y medios.
 - Muestra mensajes accesibles para estados de error.
+- Mantiene el foco del teclado en el botón de reproducción durante la carga.
+- Usa un reproductor propio; no la plantilla de iframe de Bunny.
 
 Pendientes:
 
-- Poster definitivo.
-- Subtítulos.
-- Transcripción.
-- Confirmación de que no se descargan segmentos antes del play.
-- Documentación de ladder, CDN y caché del proveedor.
+- Elegir poster/miniatura personalizada y preparar una transcripción.
+- Los subtítulos en español actuales están incorporados a la imagen; no hay una pista `<track>` independiente.
+- Bunny ofrece streaming adaptativo de 240p a 1080p. Los encabezados de caché observados están documentados en `docs/operacion-y-traspaso.md`.
 
 ## Headers y caché
 
@@ -279,13 +284,14 @@ Pendientes:
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `X-Frame-Options: DENY`
 - `Permissions-Policy`
-- `Strict-Transport-Security`
+- `Strict-Transport-Security: max-age=2592000` (30 días)
+- `Content-Security-Policy-Report-Only`; no está aplicada como política bloqueante.
 
 Los archivos bajo `/assets/` tienen:
 
 - `Cache-Control: public, max-age=31536000, immutable`
 
-La política CSP todavía no está definida.
+Los reportes de CSP siguen mostrando scripts y estilos inline. Revisarlos antes de pasar a una CSP bloqueante; no agregar `'unsafe-inline'` como solución rápida. Los encabezados observados para el manifiesto HLS y los segmentos de Bunny están resumidos en el runbook operativo.
 
 ## Sanity
 
@@ -298,7 +304,7 @@ Tipos principales:
 
 Las consultas usan perspectiva publicada. Los borradores no llegan al sitio prerenderizado.
 
-El schema impide duplicar el campo `pageId` de una página. El documento de video no tiene todavía una validación de unicidad.
+El schema impide duplicar el campo `pageId` de una página. El Studio presenta el documento de video como singleton y el sitio consulta su ID fijo.
 
 ## Deploy
 
@@ -327,14 +333,14 @@ La auditoría del Studio falla solo ante vulnerabilidades críticas. El sitio fa
 
 ## Operación pendiente
 
-- Roles y personas con acceso a Cloudflare y Sanity.
-- Exportación y restauración del contenido.
+- Verificar roles y personas con acceso a Cloudflare y Sanity; las cuentas externas no son auditables desde el repo.
+- Ejecutar y registrar exportaciones de Sanity y una prueba de restauración en un dataset separado; el runbook documenta el procedimiento recomendado.
 - Notificaciones de builds fallidos.
 - Monitoreo básico.
-- Documentación de traspaso.
 - Checklist de lanzamiento.
 - Alta en Google Search Console.
-- Comprobación final de dominio, HTTPS, 404 y Core Web Vitals.
+- Verificación final de dominio, HTTPS, 404 y analítica.
+- Métricas de campo de Core Web Vitals; las mediciones de PageSpeed disponibles son de laboratorio y no tienen datos de campo.
 
 ## Comandos del Studio
 
