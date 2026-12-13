@@ -40,6 +40,16 @@ describe('LaPeliculaPage', () => {
     expect(videoTag).not.toMatch(/\ssrc=/);
   });
 
+  it('mantiene el botón de reproducción enfocable', () => {
+    const html = renderToStaticMarkup(<LaPeliculaPage />);
+    const playButton =
+      html.match(/<button\b[^>]*aria-label="Reproducir película"[^>]*>/)?.[0] ?? '';
+
+    expect(playButton).not.toBe('');
+    expect(playButton).toContain('aria-disabled="false"');
+    expect(playButton).not.toMatch(/\sdisabled(?:\s|=|>)/);
+  });
+
   it('no oculta los controles con visibility: hidden, para que se puedan alcanzar con el teclado', () => {
     const baseRule = css.match(/\.la-pelicula-page__controls \{[^}]*\}/)?.[0] ?? '';
 
