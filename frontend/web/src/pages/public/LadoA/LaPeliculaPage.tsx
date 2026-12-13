@@ -277,7 +277,7 @@ export default function LaPeliculaPage() {
                 className="la-pelicula-page__control-button"
                 type="button"
                 onClick={togglePlayback}
-                disabled={isPlaybackRequested}
+                aria-disabled={isPlaybackRequested}
                 aria-label={
                   isPlaybackRequested
                     ? 'Cargando película'

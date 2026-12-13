@@ -42,19 +42,25 @@ El cliente del sitio consulta documentos publicados de Sanity durante el build. 
 
 No hay un webhook de publicación verificable en el repositorio. Si se configura uno en Sanity o Cloudflare, registrar acá dónde está y cómo probarlo.
 
-## Video en Sanity: comportamiento actual
+## Video en Sanity y reproducción
 
-El Studio permite documentos del tipo `video`, pero el esquema no impone que exista uno solo. El sitio consulta los documentos publicados y selecciona el de `_updatedAt` más reciente.
+El Studio presenta el documento de video como singleton **La película**. El sitio consulta su ID fijo; no elige entre varios documentos por fecha de actualización. En la consulta de Vision del 12 de diciembre de 2026 apareció un documento publicado y ningún borrador visible. Antes de borrar o despublicar documentos, exportar el dataset y verificar su contenido.
 
-Consecuencias:
+La página usa el reproductor propio del sitio con HLS; no usa la plantilla de iframe de Bunny. La conexión al manifiesto se inicia al elegir reproducir. En la prueba manual no aparecieron solicitudes HLS antes de reproducir y sí aparecieron después.
 
-- Para cambiar la película, actualizar el documento de video existente; no crear uno nuevo.
-- Si hay más de un documento publicado, se usará el actualizado más recientemente.
-- Si se despublica el más reciente y hay otro publicado, el sitio puede pasar a usar ese otro documento.
-- Si no queda ninguno publicado, el sitio no recibe una URL HLS.
-- Antes de borrar o despublicar documentos, exportar el dataset y revisar cuántos documentos de video están publicados.
+### Datos de Bunny observados
 
-La imposición técnica de un único documento queda pendiente de revisar junto con los IDs existentes y el flujo de migración. No borrar ni recrear documentos de producción como parte de este paso.
+- Streaming adaptativo habilitado, con resoluciones disponibles de 240p a 1080p.
+- La película tiene subtítulos en español incorporados a la imagen; no son una pista independiente que el visitante pueda activar o desactivar.
+- Bunny ofrece configurar una miniatura personalizada y una descripción para metadata del reproductor. No registrar una miniatura o descripción como configurada hasta elegir materiales definitivos.
+- En el manifiesto `.m3u8` se observaron `Cache-Control: public, max-age=30` y `cdn-cache: REVALIDATED`.
+- En los segmentos `.ts` se observaron `Cache-Control: public, max-age=2592000` y `cdn-cache: HIT`.
+
+### Accesibilidad verificada
+
+- La navegación por teclado y la visibilidad del foco se verificaron manualmente.
+- Narrador anunció los controles y estados claramente.
+- Se encontró que la barra espaciadora iniciaba la película, pero no permitía pausarla sin volver a enfocar el botón de reproducción. La corrección del foco debe verificarse antes de dar este punto por resuelto.
 
 ## Backups de Sanity
 
