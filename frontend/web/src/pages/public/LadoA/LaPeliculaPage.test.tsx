@@ -31,6 +31,15 @@ describe('LaPeliculaPage', () => {
     expect(html).toContain('aria-valuetext="00:00:00 de 00:00:00"');
   });
 
+  it('no precarga medios en el marcado inicial del video', () => {
+    const html = renderToStaticMarkup(<LaPeliculaPage />);
+    const videoTag = html.match(/<video\b[^>]*>/)?.[0] ?? '';
+
+    expect(videoTag).not.toBe('');
+    expect(videoTag).toContain('preload="none"');
+    expect(videoTag).not.toMatch(/\ssrc=/);
+  });
+
   it('no oculta los controles con visibility: hidden, para que se puedan alcanzar con el teclado', () => {
     const baseRule = css.match(/\.la-pelicula-page__controls \{[^}]*\}/)?.[0] ?? '';
 

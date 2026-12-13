@@ -34,6 +34,10 @@ function describePlayback(status: HlsStatus, error: HlsErrorReason | null): stri
     return 'La película no está disponible por ahora.';
   }
 
+  if (status === 'loading') {
+    return 'Cargando la película...';
+  }
+
   if (status === 'unsupported') {
     return 'Este navegador no puede reproducir la película. Probá con otro.';
   }
@@ -57,6 +61,8 @@ export default function LaPeliculaPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const { video } = useLoaderData<typeof loader>();
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaybackRequested, setIsPlaybackRequested] = useState(false);
+  const [hasPlaybackIntent, setHasPlaybackIntent] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [areControlsVisible, setAreControlsVisible] = useState(true);
   const [volume, setVolume] = useState(1);
@@ -67,9 +73,34 @@ export default function LaPeliculaPage() {
   const lastPointerTypeRef = useRef<string | null>(null);
   const suppressPointerUntilRef = useRef(0);
 
-  // Conecta el video con la lista de reproducción HLS: nativo en Safari, hls.js en el resto.
-  const { status, error } = useHls(videoRef, video?.hlsUrl);
+  // Conecta HLS solo después de que la persona elija reproducir.
+  const { status, error } = useHls(videoRef, video?.hlsUrl, hasPlaybackIntent);
   const playbackMessage = describePlayback(status, error);
+
+  useEffect(() => {
+    if (!isPlaybackRequested) return;
+
+    if (status === 'ready' || status === 'native') {
+      const video = videoRef.current;
+      if (!video) {
+        setIsPlaybackRequested(false);
+        return;
+      }
+
+      void video.play().then(
+        () => setIsPlaybackRequested(false),
+        () => {
+          setIsPlaying(false);
+          setIsPlaybackRequested(false);
+        },
+      );
+      return;
+    }
+
+    if (status === 'missing' || status === 'unsupported' || status === 'error') {
+      setIsPlaybackRequested(false);
+    }
+  }, [isPlaybackRequested, status]);
 
   useEffect(() => {
     const updateFullscreenState = () => {
@@ -89,7 +120,9 @@ export default function LaPeliculaPage() {
     if (!video) return;
 
     if (video.paused) {
-      void video.play().catch(() => setIsPlaying(false));
+      if (isPlaybackRequested) return;
+      setIsPlaybackRequested(true);
+      setHasPlaybackIntent(true);
     } else {
       video.pause();
     }
@@ -190,7 +223,7 @@ export default function LaPeliculaPage() {
           ref={videoRef}
           className="la-pelicula-page__video"
           playsInline
-          preload="metadata"
+          preload="none"
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
           onEnded={() => setIsPlaying(false)}
@@ -244,7 +277,14 @@ export default function LaPeliculaPage() {
                 className="la-pelicula-page__control-button"
                 type="button"
                 onClick={togglePlayback}
-                aria-label={isPlaying ? 'Pausar película' : 'Reproducir película'}
+                disabled={isPlaybackRequested}
+                aria-label={
+                  isPlaybackRequested
+                    ? 'Cargando película'
+                    : isPlaying
+                      ? 'Pausar película'
+                      : 'Reproducir película'
+                }
               >
                 <img
                   className="la-pelicula-page__control-icon"
