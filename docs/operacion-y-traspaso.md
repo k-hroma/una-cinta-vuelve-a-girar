@@ -60,7 +60,7 @@ La página usa el reproductor propio del sitio con HLS; no usa la plantilla de i
 
 - La navegación por teclado y la visibilidad del foco se verificaron manualmente.
 - Narrador anunció los controles y estados claramente.
-- Se encontró que la barra espaciadora iniciaba la película, pero no permitía pausarla sin volver a enfocar el botón de reproducción. La corrección del foco debe verificarse antes de dar este punto por resuelto.
+- La barra espaciadora inicia y pausa la película manteniendo el foco en el botón; la corrección se verificó manualmente.
 
 ## Backups de Sanity
 
